@@ -3463,11 +3463,156 @@ function DiagramNode({
     }
   ) : /* @__PURE__ */ jsx11("div", { className, children: content });
 }
+
+// packages/ui/src/finance.tsx
+import { useId as useId9 } from "react";
+import { CheckIcon as CheckIcon6, ChevronRightIcon as ChevronRightIcon4 } from "@radix-ui/react-icons";
+import { Fragment as Fragment6, jsx as jsx12, jsxs as jsxs11 } from "react/jsx-runtime";
+function GlassSurface({
+  className,
+  opaque = false,
+  ...props
+}) {
+  return /* @__PURE__ */ jsx12(
+    "div",
+    {
+      ...props,
+      className: cx("nds-glass-surface", opaque && "is-opaque", className)
+    }
+  );
+}
+var numberFormat = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 0 });
+function WonAmount({ amount }) {
+  return /* @__PURE__ */ jsxs11(Fragment6, { children: [
+    numberFormat.format(amount),
+    /* @__PURE__ */ jsx12("span", { className: "nds-amount-unit", children: "\uC6D0" })
+  ] });
+}
+function AmountSummary({
+  label,
+  amount,
+  metrics = [],
+  hideAmounts = false,
+  unknownLabel = "\uAE08\uC561 \uD655\uC778 \uD544\uC694",
+  hiddenLabel = "\uAE08\uC561 \uC228\uAE40"
+}) {
+  const labelId = useId9();
+  const displayAmount = (value) => {
+    if (hideAmounts) return hiddenLabel;
+    if (value === null) return unknownLabel;
+    return /* @__PURE__ */ jsx12(WonAmount, { amount: value });
+  };
+  return /* @__PURE__ */ jsxs11("section", { className: "nds-amount-summary", "aria-labelledby": labelId, children: [
+    /* @__PURE__ */ jsx12("h3", { id: labelId, children: label }),
+    /* @__PURE__ */ jsx12("div", { "aria-live": "polite", "aria-atomic": "true", children: /* @__PURE__ */ jsx12(
+      "p",
+      {
+        className: cx("nds-amount-primary", (hideAmounts || amount === null) && "is-text"),
+        children: displayAmount(amount)
+      },
+      hideAmounts ? hiddenLabel : amount
+    ) }),
+    metrics.length > 0 && /* @__PURE__ */ jsx12("dl", { className: "nds-amount-metrics", children: metrics.map(({ label: metricLabel, amount: value, tone }) => /* @__PURE__ */ jsxs11("div", { children: [
+      /* @__PURE__ */ jsx12("dt", { children: metricLabel }),
+      /* @__PURE__ */ jsx12("dd", { className: !hideAmounts && tone === "danger" ? "is-danger" : void 0, children: displayAmount(value) })
+    ] }, metricLabel)) })
+  ] });
+}
+function PeriodAmountWidget({
+  title,
+  updatedLabel,
+  periodLabel,
+  periods,
+  period,
+  onPeriodChange,
+  summary,
+  action,
+  opaque
+}) {
+  return /* @__PURE__ */ jsxs11(GlassSurface, { className: "nds-period-widget", "aria-label": title, role: "region", opaque, children: [
+    /* @__PURE__ */ jsxs11("header", { children: [
+      /* @__PURE__ */ jsx12("strong", { children: title }),
+      updatedLabel && /* @__PURE__ */ jsx12("small", { children: updatedLabel })
+    ] }),
+    /* @__PURE__ */ jsx12(
+      SegmentedControl,
+      {
+        label: periodLabel,
+        options: periods,
+        value: period,
+        onValueChange: onPeriodChange
+      }
+    ),
+    /* @__PURE__ */ jsx12(AmountSummary, { ...summary }),
+    action && /* @__PURE__ */ jsx12(
+      Button,
+      {
+        type: "button",
+        variant: "ghost",
+        className: "nds-period-widget-action",
+        leading: /* @__PURE__ */ jsx12(CheckIcon6, { "aria-hidden": true }),
+        trailing: /* @__PURE__ */ jsx12(ChevronRightIcon4, { "aria-hidden": true }),
+        onClick: action.onClick,
+        disabled: action.disabled,
+        children: action.label
+      }
+    )
+  ] });
+}
+function AmountConfirmationSheet({
+  open,
+  onOpenChange,
+  title,
+  subject,
+  amount,
+  dateLabel,
+  date,
+  maxDate,
+  onDateChange,
+  confirmLabel,
+  onConfirm,
+  busy = false,
+  error
+}) {
+  const formId = useId9();
+  const submit = (event) => {
+    event.preventDefault();
+    if (!busy) onConfirm();
+  };
+  return /* @__PURE__ */ jsx12(
+    BottomSheet,
+    {
+      open,
+      onOpenChange,
+      title,
+      dismissible: !busy,
+      footer: /* @__PURE__ */ jsx12(Button, { type: "submit", form: formId, size: "lg", loading: busy, leading: /* @__PURE__ */ jsx12(CheckIcon6, { "aria-hidden": true }), children: confirmLabel }),
+      children: /* @__PURE__ */ jsxs11("form", { id: formId, className: "nds-amount-confirmation", onSubmit: submit, children: [
+        /* @__PURE__ */ jsx12(AmountSummary, { label: subject, amount }),
+        /* @__PURE__ */ jsx12(
+          TextField,
+          {
+            label: dateLabel,
+            type: "date",
+            required: true,
+            max: maxDate,
+            value: date,
+            onChange: (event) => onDateChange(event.currentTarget.value),
+            disabled: busy,
+            error
+          }
+        )
+      ] })
+    }
+  );
+}
 export {
   Accordion,
   Agreement,
   Alert,
   AlertDialog,
+  AmountConfirmationSheet,
+  AmountSummary,
   AspectRatio,
   Avatar,
   AvatarGroup,
@@ -3503,6 +3648,7 @@ export {
   EmptyState,
   Field,
   FileUpload,
+  GlassSurface,
   Grid,
   HoldButton,
   IconButton,
@@ -3517,6 +3663,7 @@ export {
   OtpInput,
   Pagination,
   PasswordField,
+  PeriodAmountWidget,
   Popover,
   Progress,
   RadioGroup,

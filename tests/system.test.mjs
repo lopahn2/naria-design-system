@@ -23,8 +23,8 @@ const { ComponentDemo } =
 const api = JSON.parse(
   await fs.readFile("src/system/api.generated.json", "utf8"),
 );
-test("84 exported components render in light/dark and all demo states", () => {
-  assert.equal(Object.keys(api).length, 84);
+test("88 exported components render in light/dark and all demo states", () => {
+  assert.equal(Object.keys(api).length, 88);
   for (const [id, meta] of Object.entries(api)) {
     assert.equal(typeof UI[meta.exportName], "function", id);
     for (const theme of ["light", "dark"])
@@ -43,6 +43,21 @@ test("84 exported components render in light/dark and all demo states", () => {
         assert.ok(html.includes("nds-theme"), `${id}/${theme}/${state}`);
       }
   }
+});
+test("amount summaries remove private values and distinguish unknown amounts from zero", () => {
+  const props = {
+    label: "다가오는 납부",
+    amount: 150000,
+    metrics: [{ label: "미납", amount: 100000, tone: "danger" }],
+  };
+  const render = (overrides) =>
+    renderToString(React.createElement(UI.AmountSummary, { ...props, ...overrides }));
+  assert.match(render({}), /150,000/);
+  assert.match(render({ amount: 0 }), />0<span/);
+  assert.match(render({ amount: null }), /금액 확인 필요/);
+  const hidden = render({ hideAmounts: true });
+  assert.match(hidden, /금액 숨김/);
+  assert.doesNotMatch(hidden, /150,000|100,000|150000|100000/);
 });
 test("semantic color aliases resolve and label/status text meets 4.5:1", () => {
   for (const [name, theme] of Object.entries(tokens.semantic)) {

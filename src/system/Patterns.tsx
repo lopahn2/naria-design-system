@@ -11,7 +11,7 @@ import {
   ArchiveIcon,
 } from "@radix-ui/react-icons";
 import * as UI from "../../packages/ui/src";
-import { people, options } from "./Demos";
+import { people, options, paymentAmounts, paymentPeriods } from "./Demos";
 export function PatternDemo({ id }: { id: string }) {
   switch (id) {
     case "onboarding":
@@ -24,9 +24,86 @@ export function PatternDemo({ id }: { id: string }) {
       return <Workspace />;
     case "checkout":
       return <Checkout />;
+    case "payment-tracking":
+      return <PaymentTracking />;
     default:
       return <Dashboard />;
   }
+}
+
+function PaymentTracking() {
+  const [period, setPeriod] = useState<keyof typeof paymentAmounts>("week");
+  const [open, setOpen] = useState(false);
+  const [paid, setPaid] = useState(false);
+  const [date, setDate] = useState("2026-12-02");
+  const toast = UI.useToast();
+  const amounts = paymentAmounts[period];
+  const summary: UI.AmountSummaryProps = {
+    label: period === "today" ? "오늘 납부" : "다가오는 납부",
+    amount: amounts.amount - (paid ? 10000 : 0),
+    metrics: [
+      { label: "기한 지난 납부", amount: amounts.overdue, tone: amounts.overdue ? "danger" : "neutral" },
+      { label: "이전 기간 미납", amount: amounts.previous, tone: "danger" },
+    ],
+  };
+  const changePeriod = (value: string) => {
+    if (value === "today" || value === "week" || value === "month") setPeriod(value);
+  };
+  const confirm = () => {
+    setPaid(true);
+    setOpen(false);
+    toast({
+      title: "납부를 완료로 기록했어요.",
+      tone: "success",
+      action: { label: "실행 취소", onClick: () => setPaid(false) },
+    });
+  };
+  return (
+    <div className="nds-payment-pattern">
+      <UI.Stack gap={16}>
+        <UI.Text as="h2" size="heading">모아결</UI.Text>
+        <UI.SegmentedControl label="앱 조회 기간" options={paymentPeriods} value={period} onValueChange={changePeriod} />
+        <UI.GlassSurface><UI.AmountSummary {...summary} /></UI.GlassSurface>
+        <section>
+          <UI.Text as="h3" size="subheading">오늘 할 일</UI.Text>
+          <UI.ListRow
+            title="100일 적금"
+            description={paid ? "납부 완료" : "매일 납부 · 10,000원"}
+            trailing={<UI.IconButton label="100일 적금 납부 확인" onClick={() => setOpen(true)} disabled={paid}><CheckIcon /></UI.IconButton>}
+          />
+        </section>
+        <UI.GlassSurface>
+          <UI.Text as="h3" size="subheading">다음 만기</UI.Text>
+          <UI.Text muted size="small">100일 적금 · 12월 20일 · 자동 추정 1,012,400원</UI.Text>
+        </UI.GlassSurface>
+      </UI.Stack>
+      <div className="nds-payment-widget-preview">
+        <UI.PeriodAmountWidget
+          title="모아결 홈 위젯"
+          updatedLabel="오전 9:41 갱신"
+          periodLabel="위젯 조회 기간"
+          periods={paymentPeriods}
+          period={period}
+          onPeriodChange={changePeriod}
+          summary={summary}
+          action={{ label: paid ? "납부 완료" : "오늘 납부 확인", onClick: () => setOpen(true), disabled: paid }}
+        />
+      </div>
+      <UI.AmountConfirmationSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="납부 확인"
+        subject="100일 적금"
+        amount={10000}
+        dateLabel="실제 납부일"
+        date={date}
+        maxDate="2026-12-02"
+        onDateChange={setDate}
+        confirmLabel="납부 완료로 기록"
+        onConfirm={confirm}
+      />
+    </div>
+  );
 }
 function Onboarding() {
   const [step, setStep] = useState(0),

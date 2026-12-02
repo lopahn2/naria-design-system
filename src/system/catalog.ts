@@ -332,6 +332,30 @@ const entries: Entry[] = [
     "Outline · Filled · Elevated",
   ],
   [
+    "glass-surface",
+    "GlassSurface",
+    "유리 표면",
+    "surfaces",
+    "요약과 주요 행동을 반사광과 얇은 경계로 묶습니다.",
+    "반투명 · 불투명 / 라이트 · 다크",
+  ],
+  [
+    "amount-summary",
+    "AmountSummary",
+    "금액 요약",
+    "surfaces",
+    "대표 금액과 보조 금액을 읽기 순서대로 표시합니다.",
+    "확정 · 확인 필요 · 금액 숨김",
+  ],
+  [
+    "period-amount-widget",
+    "PeriodAmountWidget",
+    "기간별 금액 위젯",
+    "surfaces",
+    "기간 전환으로 금액을 확인하고 관련 행동을 시작합니다.",
+    "기간 선택 · 마지막 갱신 · 빠른 행동",
+  ],
+  [
     "list-row",
     "ListRow",
     "목록 행",
@@ -442,6 +466,14 @@ const entries: Entry[] = [
     "overlays",
     "모바일에서 짧은 선택과 보조 작업을 처리합니다.",
     "열림 · 긴 내용 · safe area",
+  ],
+  [
+    "amount-confirmation-sheet",
+    "AmountConfirmationSheet",
+    "금액 확인 시트",
+    "overlays",
+    "기록할 금액과 실제 날짜를 같은 자리에서 확인합니다.",
+    "기본 · 날짜 수정 · 저장 중 · 오류",
   ],
   [
     "popover",
@@ -1095,5 +1127,10 @@ export const patterns = [
     id: "dashboard",
     name: "대시보드",
     description: "주요 지표 · 활동 이력 · 상태 카드",
+  },
+  {
+    id: "payment-tracking",
+    name: "납부 추적",
+    description: "유리 요약 · 기간 선택 · 위젯에서 납부 확인 · 실행 취소",
   },
 ];
