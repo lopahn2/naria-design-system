@@ -29,8 +29,8 @@ npm run dev
 | 영역 | 내용 |
 | --- | --- |
 | Foundations 9 | 설계 원칙, 색상/테마, 타입, 간격, 반응형, 곡률/깊이, 공식 아이콘, 모션, 접근성 |
-| Components 84 | 행동 9, 입력/선택 23, 탐색 9, 표면/콘텐츠 14, 레이어 6, 피드백 9, 데이터 7, 레이아웃 7 |
-| Patterns 6 | 가입/동의, 계정/설정, 검색/필터, 데이터 관리, 주문 요약, 대시보드 |
+| Components 88 | 행동 9, 입력/선택 23, 탐색 9, 표면/콘텐츠 17, 레이어 7, 피드백 9, 데이터 7, 레이아웃 7 |
+| Patterns 7 | 가입/동의, 계정/설정, 검색/필터, 데이터 관리, 주문 요약, 대시보드, 납부 추적 |
 | Resources | React API, 다운로드 가능한 TSX 예제, 토큰 JSON, 패키지, 기존 모션 82개 |
 
 Apple/IBM의 간결한 행동 위계, IBM의 읽기 체계, Toss/Adobe의 입력 구조, Apple의 선택 상태, Toss/Apple의 탐색, IBM의 오류 복구, Vercel/Daangn에서 선호한 절제된 반응을 하나의 독립적인 구현으로 정리했습니다. 디자인을 그대로 복제한 라이브러리가 아닙니다. 보라색은 새 시스템에 사용하지 않고, 공식 Radix Icons를 사용하고, 서체는 Wanted Sans만 사용합니다. 기본은 중립색이며 서비스 강조색을 교체할 수 있습니다.
@@ -54,7 +54,7 @@ Apple/IBM의 간결한 행동 위계, IBM의 읽기 체계, Toss/Adobe의 입력
 ```sh
 npm run build            # 모션 + 토큰 + API + 타입 + UI 패키지 + 정적 사이트 + 단일 HTML 3종
 npm test                 # 기존 갤러리 및 시스템 논리/렌더/대비 검사
-npm run test:examples    # 다운로드 가능한 예제 84개의 TypeScript 검사
+npm run test:examples    # 다운로드 가능한 예제 88개의 TypeScript 검사
 npm run build:ui         # UI 패키지만 생성
 npm pack ./packages/ui --pack-destination deliverables
 ```

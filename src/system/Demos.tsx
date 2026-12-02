@@ -99,6 +99,16 @@ export const navigation = [
   { value: "saved", label: "저장", icon: <StarIcon /> },
   { value: "profile", label: "내 정보", icon: <PersonIcon /> },
 ];
+export const paymentPeriods = [
+  { value: "today", label: "오늘" },
+  { value: "week", label: "이번 주" },
+  { value: "month", label: "이번 달" },
+];
+export const paymentAmounts = {
+  today: { amount: 110000, overdue: 0, previous: 120000 },
+  week: { amount: 150000, overdue: 20000, previous: 100000 },
+  month: { amount: 880000, overdue: 10000, previous: 110000 },
+};
 export function ComponentDemo({
   id,
   state = "default",
@@ -847,6 +857,51 @@ export function ComponentDemo({
           </p>
         </UI.Card>
       );
+    case "glass-surface":
+      return (
+        <UI.GlassSurface opaque={disabled}>
+          <UI.Text size="subheading">다음 만기</UI.Text>
+          <UI.Text muted size="small">100일 적금 · 12월 20일</UI.Text>
+        </UI.GlassSurface>
+      );
+    case "amount-summary":
+      return (
+        <UI.GlassSurface>
+          <UI.AmountSummary
+            label="다가오는 납부"
+            amount={error ? null : 150000}
+            hideAmounts={disabled}
+            metrics={[
+              { label: "기한 지난 납부", amount: 20000, tone: "danger" },
+              { label: "이전 기간 미납", amount: 100000, tone: "danger" },
+            ]}
+          />
+        </UI.GlassSurface>
+      );
+    case "period-amount-widget": {
+      const period = selected in paymentAmounts ? selected as keyof typeof paymentAmounts : "today";
+      const data = paymentAmounts[period];
+      return (
+        <UI.PeriodAmountWidget
+          title="모아결"
+          updatedLabel="오전 9:41 갱신"
+          periodLabel="납부 조회 기간"
+          periods={paymentPeriods}
+          period={period}
+          onPeriodChange={setSelected}
+          summary={{
+            label: period === "today" ? "오늘 납부" : "다가오는 납부",
+            amount: error ? null : data.amount,
+            metrics: [
+              { label: "기한 지난 납부", amount: data.overdue },
+              { label: "이전 기간 미납", amount: data.previous, tone: "danger" },
+            ],
+            hideAmounts: disabled,
+          }}
+          action={{ label: "오늘 납부 확인", onClick: () => announce("납부 확인을 선택했어요.") }}
+        />
+      );
+    }
     case "list-row":
       return (
         <UI.Stack gap={0}>
@@ -1052,6 +1107,32 @@ export function ComponentDemo({
         </>
       );
     }
+    case "amount-confirmation-sheet":
+      return (
+        <>
+          <UI.Button variant="outline" disabled={disabled} onClick={() => setOpen(true)}>
+            납부 확인 열기
+          </UI.Button>
+          <UI.AmountConfirmationSheet
+            open={open}
+            onOpenChange={setOpen}
+            title="납부 확인"
+            subject="100일 적금"
+            amount={10000}
+            dateLabel="실제 납부일"
+            date={text || "2026-12-02"}
+            maxDate="2026-12-02"
+            onDateChange={setText}
+            confirmLabel="납부 완료로 기록"
+            busy={loading}
+            error={error}
+            onConfirm={() => {
+              setOpen(false);
+              announce("납부를 완료로 기록했어요.");
+            }}
+          />
+        </>
+      );
     case "alert-dialog":
       return (
         <>
